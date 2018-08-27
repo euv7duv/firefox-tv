@@ -9,65 +9,49 @@ import android.os.Bundle
 import android.support.annotation.UiThread
 import android.view.View
 import android.webkit.WebView
-import mozilla.components.browser.session.Session
+import mozilla.components.concept.engine.EngineView
 import org.mozilla.focus.R
-import org.mozilla.focus.ext.savedWebViewState
+import org.mozilla.focus.ext.destroy
+import org.mozilla.focus.ext.onStart
+import org.mozilla.focus.ext.onStop
+import org.mozilla.focus.ext.pauseTimers
+import org.mozilla.focus.ext.resumeTimers
 import org.mozilla.focus.locale.LocaleAwareFragment
 import org.mozilla.focus.locale.LocaleManager
 import java.util.Locale
 
 /**
- * Initializes and manages the lifecycle of an IWebView instance inflated by the super class.
+ * Initializes and manages the lifecycle of an [EngineView] instance inflated by the super class.
  * It was originally inspired by Android's WebViewFragment.
  *
- * To use this class, override it with a super-class that inflates a layout with an IWebView with
- * @id=webview. Be sure to follow the additional initialization requirements on the [onViewCreated]
- * kdoc.
+ * To use this class, override it with a super-class that inflates a layout with an [EngineView] with
+ * @id=webview.
  *
  * Notes on alternative implementations: while composability is generally preferred over
  * inheritance, there are too many entry points to use this with composition (i.e. all lifecycle
  * methods) so it's more error-prone and we stuck with this implementation. Composability was
  * tried in PR #428.
  */
-abstract class IWebViewLifecycleFragment : LocaleAwareFragment() {
-
-    /** Get the initial URL to load after the view has been created. */
-    abstract val initialUrl: String
-    abstract val session: Session
-    abstract val iWebViewCallback: IWebView.Callback
-
+abstract class EngineViewLifecycleFragment : LocaleAwareFragment() {
     /**
-     * The [IWebView] in use by this fragment. If the value is non-null, the WebView is present
+     * The [EngineView] in use by this fragment. If the value is non-null, the EngineView is present
      * in the view hierarchy, null otherwise.
      */
-    var webView: IWebView? = null
+    var webView: EngineView? = null
         @UiThread get // On a background thread, it may have been removed from the view hierarchy.
         private set
 
-    /**
-     * Initializes the WebView. By the time this method is called, [session], [initialUrl],
-     * and [iWebViewCallback] are expected to be initialized.
-     */
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        webView = (view.findViewById<View>(R.id.webview) as IWebView).apply {
-            callback = iWebViewCallback
 
-            setBlockingEnabled(session.trackerBlockingEnabled)
-            restoreWebViewOrLoadInitialUrl(this)
+        webView = (view.findViewById<View>(R.id.webview) as EngineView).apply {
+            onWebViewCreated(this)
         }
     }
 
-    private fun restoreWebViewOrLoadInitialUrl(webView: IWebView) {
-        if (session.savedWebViewState != null) {
-            webView.restoreWebViewState(session)
-        } else if (!initialUrl.isEmpty()) {
-            webView.loadUrl(initialUrl)
-        }
-    }
+    open fun onWebViewCreated(webView: EngineView) = Unit
 
     override fun onPause() {
-        webView!!.saveWebViewState(session)
         webView!!.pauseTimers()
         super.onPause()
     }
@@ -98,7 +82,6 @@ abstract class IWebViewLifecycleFragment : LocaleAwareFragment() {
         //
         // Note: Focus does this null check too.
         if (webView != null) {
-            webView!!.callback = null
             webView!!.destroy()
             webView = null
         }
