@@ -25,6 +25,7 @@ import tools.fastlane.screengrab.Screengrab;
 import tools.fastlane.screengrab.locale.LocaleTestRule;
 
 import static android.support.test.espresso.Espresso.onView;
+import static android.support.test.espresso.action.ViewActions.click;
 import static android.support.test.espresso.action.ViewActions.pressImeActionButton;
 import static android.support.test.espresso.action.ViewActions.replaceText;
 import static android.support.test.espresso.matcher.ViewMatchers.hasFocus;
@@ -35,7 +36,6 @@ import static org.hamcrest.Matchers.allOf;
 
 @RunWith(AndroidJUnit4.class)
 public class PocketErrorTest extends ScreenshotTest {
-
 
     private UiDevice mDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
 
@@ -63,5 +63,8 @@ public class PocketErrorTest extends ScreenshotTest {
         errorMsg.waitForExists(5000);
 
         Screengrab.screenshot("pocket-tile-error");
+
+        onView(allOf(withId(R.id.megaTileTryAgainButton), isDisplayed()))
+                .perform(click());
     }
 }
