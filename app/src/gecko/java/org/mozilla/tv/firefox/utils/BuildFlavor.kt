@@ -13,13 +13,10 @@ import org.mozilla.tv.firefox.BuildConfig
 class BuildFlavor {
     fun getDebugLogStr(isDevBuild: Boolean): String? {
         if (isDevBuild) {
-            var debugLogStr = "DEBUG / " +
-                    "FLAVOR: ${BuildConfig.FLAVOR} / VERSION: ${BuildConfig.VERSION_NAME}"
-
-            if (BuildConstants.isGeckoBuild) {
-                debugLogStr += " / GECKO: ${BuildConfig.GECKOVIEW_VERSION}"
-            }
-            return debugLogStr
+            return "DEBUG / " +
+                    "FLAVOR: ${BuildConfig.FLAVOR} / " +
+                    "VERSION: ${BuildConfig.VERSION_NAME} / " +
+                    "GECKO: ${BuildConfig.GECKOVIEW_VERSION}"
         }
 
         return null
