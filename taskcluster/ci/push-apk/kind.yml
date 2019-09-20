@@ -2,7 +2,7 @@
 loader: taskgraph.loader.transform:loader
 
 transforms:
-  - firefox_tv_taskgraph.push-apk:transforms
+  - firefox_tv_taskgraph.pushapk:transforms
   - taskgraph.transforms.task:transforms
 
 jobs:
@@ -12,7 +12,7 @@ jobs:
     worker-type: push-apk
     run-on-tasks-for: [github-release]
     dependencies:
-      build: 'Firefox for Fire TV - Release build'  # comes from old-decision task
+      build: 'Firefox for Fire TV - Release build'
     worker:
       product: firefox-tv
       channel: production
